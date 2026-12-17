@@ -2,13 +2,14 @@ const menuToggle = document.querySelector(".menu-toggle");
 const navLinks = document.querySelector(".nav-links");
 const navItems = document.querySelectorAll(".nav-links a");
 const searchInput = document.querySelector(".search");
-const artistCards = [...document.querySelectorAll(".artist-card")];
+const artistGrid = document.querySelector("#artist-grid");
 const resultCount = document.querySelector(".result-count");
 const emptyState = document.querySelector(".empty-state");
 const clearFilter = document.querySelector(".clear-filter");
 const toast = document.querySelector(".toast");
+let artists = [];
+let activeGenre = "";
 
-// Mobile navigation
 menuToggle.addEventListener("click", () => {
     const isOpen = navLinks.classList.toggle("open");
     menuToggle.setAttribute("aria-expanded", String(isOpen));
@@ -25,7 +26,6 @@ navItems.forEach((link) => {
     });
 });
 
-// Keep the current navigation link highlighted while scrolling
 const sections = [...document.querySelectorAll("main section[id]")];
 const observer = new IntersectionObserver((entries) => {
     entries.forEach((entry) => {
@@ -37,81 +37,129 @@ const observer = new IntersectionObserver((entries) => {
             }
         }
     });
-}, {
-    rootMargin: "-35% 0px -55% 0px"
-});
+}, { rootMargin: "-35% 0px -55% 0px" });
 
 sections.forEach((section) => observer.observe(section));
 
-// Search artists by name or genre
-function filterArtists(searchTerm = "", genre = "") {
-    const term = searchTerm.trim().toLowerCase();
-    let visibleCount = 0;
+function createArtistCard(artist, index) {
+    const card = document.createElement("article");
+    card.className = "artist-card";
+    card.dataset.name = artist.name;
+    card.dataset.genre = artist.genre;
 
-    artistCards.forEach((card) => {
-        const name = card.dataset.name.toLowerCase();
-        const cardGenre = card.dataset.genre.toLowerCase();
-        const matchesSearch = name.includes(term) || cardGenre.includes(term);
-        const matchesGenre = !genre || cardGenre === genre.toLowerCase();
-        const isVisible = matchesSearch && matchesGenre;
+    const imageWrap = document.createElement("div");
+    imageWrap.className = "artist-image";
 
-        card.hidden = !isVisible;
+    const image = document.createElement("img");
+    image.src = artist.image;
+    image.alt = artist.name;
+    image.loading = "lazy";
+    image.onerror = () => imageWrap.classList.add("image-missing");
 
-        if (isVisible) {
-            visibleCount += 1;
-        }
-    });
+    const number = document.createElement("span");
+    number.className = "artist-index";
+    number.textContent = String(index + 1).padStart(2, "0");
+    imageWrap.append(image, number);
 
-    resultCount.textContent = `${visibleCount} ${visibleCount === 1 ? "artist" : "artists"}`;
-    emptyState.hidden = visibleCount !== 0;
-    clearFilter.hidden = visibleCount === artistCards.length;
+    const info = document.createElement("div");
+    info.className = "artist-info";
+
+    const tag = document.createElement("p");
+    tag.className = "artist-genre";
+    tag.textContent = artist.tag;
+
+    const name = document.createElement("h3");
+    name.textContent = artist.name;
+
+    const profile = document.createElement("a");
+    profile.className = "profile-link";
+    profile.href = artist.profile;
+    profile.target = "_blank";
+    profile.rel = "noopener noreferrer";
+    profile.append(document.createTextNode("Artist profile "));
+    const arrow = document.createElement("span");
+    arrow.textContent = "↗";
+    profile.append(arrow);
+
+    info.append(tag, name, profile);
+    card.append(imageWrap, info);
+    return card;
 }
 
-searchInput.addEventListener("input", () => {
-    filterArtists(searchInput.value);
-});
+function renderArtists() {
+    const term = searchInput.value.trim().toLowerCase();
+    const filtered = artists.filter((artist) => {
+        const matchesSearch = artist.name.toLowerCase().includes(term) || artist.genre.toLowerCase().includes(term);
+        const matchesGenre = !activeGenre || artist.genre.toLowerCase() === activeGenre.toLowerCase();
+        return matchesSearch && matchesGenre;
+    });
+
+    artistGrid.replaceChildren(...filtered.map((artist) => createArtistCard(artist, artists.indexOf(artist))));
+    resultCount.textContent = `${filtered.length} ${filtered.length === 1 ? "artist" : "artists"}`;
+    emptyState.hidden = filtered.length !== 0;
+    clearFilter.hidden = filtered.length === artists.length && !activeGenre && !term;
+}
+
+async function loadArtists() {
+    try {
+        const response = await fetch("artists.json");
+        if (!response.ok) throw new Error("Artist data could not be loaded.");
+        const data = await response.json();
+        if (!Array.isArray(data.artists)) throw new Error("The artists.json format is invalid.");
+        artists = data.artists;
+        renderArtists();
+    } catch (error) {
+        resultCount.textContent = "Unavailable";
+        emptyState.hidden = false;
+        emptyState.textContent = "Artist data could not load. Please open LisFlex through GitHub Pages or a local web server.";
+        console.error("LisFlex JSON error:", error);
+    }
+}
+
+searchInput.addEventListener("input", renderArtists);
 
 document.querySelectorAll(".genre-button").forEach((button) => {
     button.addEventListener("click", () => {
-        const genre = button.dataset.genre;
+        activeGenre = button.dataset.genre;
         searchInput.value = "";
-        filterArtists("", genre);
+        renderArtists();
         document.querySelector("#artists").scrollIntoView({ behavior: "smooth" });
-        showToast(`Showing ${genre} artists`);
+        showToast(`Showing ${activeGenre} artists`);
     });
 });
 
 clearFilter.addEventListener("click", () => {
     searchInput.value = "";
-    filterArtists();
+    activeGenre = "";
+    renderArtists();
 });
 
-// Newsletter front-end feedback
 document.querySelector(".newsletter-form").addEventListener("submit", (event) => {
     event.preventDefault();
-
     const emailInput = document.querySelector("#newsletter-email");
-
     if (!emailInput.checkValidity()) {
         emailInput.reportValidity();
         return;
     }
-
     showToast("Thanks for your interest! Newsletter sign-up needs a mailing service to go live.");
     event.currentTarget.reset();
 });
 
-// Small feedback message used by the interactive controls
 let toastTimer;
-
 function showToast(message) {
     toast.textContent = message;
     toast.classList.add("show");
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => {
-        toast.classList.remove("show");
-    }, 3200);
+    toastTimer = setTimeout(() => toast.classList.remove("show"), 3200);
 }
 
 document.querySelector("#year").textContent = new Date().getFullYear();
-filterArtists();
+
+if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+    window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js", { scope: "./" })
+            .catch((error) => console.error("LisFlex service worker registration failed:", error));
+    });
+}
+
+loadArtists();

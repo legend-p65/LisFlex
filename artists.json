@@ -1,0 +1,81 @@
+{
+  "artists": [
+    {
+      "name": "Kelvin Momo",
+      "genre": "Amapiano",
+      "tag": "SOULFUL AMAPIANO",
+      "image": "Pictures/artists/kelvin-momo.jpg",
+      "profile": "https://open.spotify.com/search/Kelvin%20Momo"
+    },
+    {
+      "name": "Kabza De Small",
+      "genre": "Amapiano",
+      "tag": "AMAPIANO",
+      "image": "Pictures/artists/kabza-de-small.jpg",
+      "profile": "https://open.spotify.com/search/Kabza%20De%20Small"
+    },
+    {
+      "name": "DJ Maphorisa",
+      "genre": "Amapiano",
+      "tag": "AMAPIANO",
+      "image": "Pictures/artists/dj-maphorisa.jpg",
+      "profile": "https://open.spotify.com/search/DJ%20Maphorisa"
+    },
+    {
+      "name": "Thukhuthela",
+      "genre": "Amapiano",
+      "tag": "3-STEP",
+      "image": "Pictures/artists/thukhuthela.jpg",
+      "profile": "https://open.spotify.com/search/Thukhuthela"
+    },
+    {
+      "name": "Central Cee",
+      "genre": "Hip-hop",
+      "tag": "UK RAP",
+      "image": "Pictures/artists/central-cee.jpg",
+      "profile": "https://open.spotify.com/search/Central%20Cee"
+    },
+    {
+      "name": "Dave",
+      "genre": "Hip-hop",
+      "tag": "UK RAP",
+      "image": "Pictures/artists/dave.jpg",
+      "profile": "https://open.spotify.com/search/Dave"
+    },
+    {
+      "name": "Dax",
+      "genre": "Hip-hop",
+      "tag": "RAP",
+      "image": "Pictures/artists/dax.jpg",
+      "profile": "https://open.spotify.com/search/Dax"
+    },
+    {
+      "name": "Juice WRLD",
+      "genre": "Hip-hop",
+      "tag": "HIP-HOP",
+      "image": "Pictures/artists/juice-wrld.jpg",
+      "profile": "https://open.spotify.com/search/Juice%20WRLD"
+    },
+    {
+      "name": "Given da Chief",
+      "genre": "Venda Trap",
+      "tag": "VENDA TRAP",
+      "image": "Pictures/artists/given-da-chief.jpg",
+      "profile": "https://open.spotify.com/search/Given%20da%20Chief"
+    },
+    {
+      "name": "Killer-Kid",
+      "genre": "Venda Trap",
+      "tag": "VENDA TRAP",
+      "image": "Pictures/artists/killer-kid.jpg",
+      "profile": "https://open.spotify.com/search/Killer-Kid"
+    },
+    {
+      "name": "H' & Them",
+      "genre": "Venda Trap",
+      "tag": "VENDA TRAP",
+      "image": "Pictures/artists/h-and-them.jpg",
+      "profile": "https://open.spotify.com/search/H%27%20and%20Them"
+    }
+  ]
+}
